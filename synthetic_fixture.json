@@ -1,0 +1,181 @@
+{
+  "fixture_id": "graphrag-ds-synthetic-v0.1",
+  "description": "Synthetic software-test fixture only. Not empirical experimental evidence. Used to exercise protocol mechanics (validation, human decisions, stale protection, drift utilities).",
+  "baseline_graph": {
+    "nodes": [
+      {
+        "id": "n-alice",
+        "entity_type": "Person",
+        "label": "Alice Example",
+        "provenance": [
+          {
+            "source_id": "src-001",
+            "span": "12:45",
+            "checksum": "e3b0c44298fc1c149afbf4c8996fb924"
+          }
+        ],
+        "embedding": [0.9, 0.1, 0.0]
+      },
+      {
+        "id": "n-acme",
+        "entity_type": "Organisation",
+        "label": "Acme Corp",
+        "provenance": [
+          {
+            "source_id": "src-001",
+            "span": "50:78",
+            "checksum": "e3b0c44298fc1c149afbf4c8996fb924"
+          }
+        ],
+        "embedding": [0.1, 0.9, 0.0]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-works",
+        "source": "n-alice",
+        "relation": "WORKS_AT",
+        "target": "n-acme",
+        "provenance": [
+          {
+            "source_id": "src-001",
+            "span": "12:78",
+            "checksum": "e3b0c44298fc1c149afbf4c8996fb924"
+          }
+        ]
+      }
+    ]
+  },
+  "source_registry": [
+    {
+      "source_id": "src-001",
+      "uri": "https://example.org/synthetic/doc-001",
+      "retrieved_at": "2026-01-10T10:00:00Z",
+      "checksum": "e3b0c44298fc1c149afbf4c8996fb924"
+    },
+    {
+      "source_id": "src-002",
+      "uri": "https://example.org/synthetic/doc-002",
+      "retrieved_at": "2026-01-11T11:30:00Z",
+      "checksum": "2c26b46b68ffc68ff99b453c1d304134"
+    }
+  ],
+  "session_batches": [
+    {
+      "session_id": "session-001",
+      "candidates": [
+        {
+          "subject": "Bob Example",
+          "relation": "WORKS_AT",
+          "object": "Acme Corp",
+          "subject_type": "Person",
+          "object_type": "Organisation",
+          "confidence": 0.88,
+          "provenance": {
+            "source_id": "src-002",
+            "span": "5:40",
+            "checksum": "2c26b46b68ffc68ff99b453c1d304134"
+          },
+          "subject_embedding": [0.85, 0.15, 0.0],
+          "object_embedding": [0.1, 0.9, 0.0]
+        },
+        {
+          "subject": "Alice Example",
+          "relation": "KNOWS",
+          "object": "Bob Example",
+          "subject_type": "Person",
+          "object_type": "Person",
+          "confidence": 0.75,
+          "provenance": {
+            "source_id": "src-002",
+            "span": "42:70",
+            "checksum": "2c26b46b68ffc68ff99b453c1d304134"
+          },
+          "subject_embedding": [0.9, 0.1, 0.0],
+          "object_embedding": [0.85, 0.15, 0.0]
+        }
+      ],
+      "expected_review_actions": {
+        "description": "Human reviewer is expected to approve both facts after confirming evidence spans.",
+        "decision": "approve",
+        "rationale": "Both facts supported by src-002 checksum and spans."
+      }
+    },
+    {
+      "session_id": "session-002-stale-test",
+      "candidates": [
+        {
+          "subject": "Carol Example",
+          "relation": "MEMBER_OF",
+          "object": "TeamX",
+          "subject_type": "Person",
+          "object_type": "Team",
+          "confidence": 0.6,
+          "provenance": {
+            "source_id": "src-002",
+            "span": "80:110",
+            "checksum": "2c26b46b68ffc68ff99b453c1d304134"
+          }
+        }
+      ],
+      "expected_review_actions": {
+        "description": "Used to test stale-version protection: build proposal against an outdated base after session-001 has committed.",
+        "decision": "stale_expected",
+        "rationale": "Proposal bound to pre-session-001 version must be rejected as stale."
+      }
+    },
+    {
+      "session_id": "session-003-reject",
+      "candidates": [
+        {
+          "subject": "Unverified Entity",
+          "relation": "CLAIMED_RELATION",
+          "object": "Unverified Target",
+          "subject_type": "Entity",
+          "object_type": "Entity",
+          "confidence": 0.4,
+          "provenance": {
+            "source_id": "src-002",
+            "span": "200:220",
+            "checksum": "2c26b46b68ffc68ff99b453c1d304134"
+          }
+        }
+      ],
+      "expected_review_actions": {
+        "description": "Reviewer rejects low-confidence / weakly evidenced claim.",
+        "decision": "reject",
+        "rationale": "Confidence below review threshold; evidence span does not clearly support the relation."
+      }
+    }
+  ],
+  "reference_graph_for_drift": {
+    "description": "Declared reference for structural/semantic drift measurement in software tests. Not a gold-standard empirical KG.",
+    "nodes": [
+      {
+        "id": "n-alice",
+        "entity_type": "Person",
+        "label": "Alice Example",
+        "embedding": [0.9, 0.1, 0.0]
+      },
+      {
+        "id": "n-acme",
+        "entity_type": "Organisation",
+        "label": "Acme Corp",
+        "embedding": [0.1, 0.9, 0.0]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-works",
+        "source": "n-alice",
+        "relation": "WORKS_AT",
+        "target": "n-acme"
+      }
+    ]
+  },
+  "notes": [
+    "This fixture is solely for unit/integration testing of protocol software behaviour.",
+    "It must not be cited as experimental evidence of retrieval quality, factual accuracy, or benchmark superiority.",
+    "Replace with documented public or author-created datasets before any empirical claims."
+  ]
+}
